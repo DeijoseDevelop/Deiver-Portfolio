@@ -1,0 +1,40 @@
+---
+import type { OpenSourceProduct } from '../data/portfolio';
+
+interface Props {
+  product: OpenSourceProduct;
+  delayMs?: number;
+}
+
+const { product, delayMs = 0 } = Astro.props;
+const classes = product.comingSoon
+  ? 'code-shop-card code-shop-card--soon'
+  : 'code-shop-card';
+---
+
+{
+  product.href && !product.comingSoon ? (
+    <a
+      href={product.href}
+      target={product.external ? '_blank' : undefined}
+      rel={product.external ? 'noopener noreferrer' : undefined}
+      class={classes}
+      data-flex
+      data-delay={delayMs ? String(delayMs) : undefined}
+    >
+      <span class="code-shop-card__type">{product.type}</span>
+      <h3 class="code-shop-card__name">{product.name}</h3>
+      <span class="code-shop-card__teaser">{product.teaser}</span>
+    </a>
+  ) : (
+    <article
+      class={classes}
+      data-flex
+      data-delay={delayMs ? String(delayMs) : undefined}
+    >
+      <span class="code-shop-card__type">{product.type}</span>
+      <h3 class="code-shop-card__name">{product.name}</h3>
+      <span class="code-shop-card__teaser">{product.teaser}</span>
+    </article>
+  )
+}

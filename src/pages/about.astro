@@ -1,0 +1,95 @@
+---
+import Button from '../components/Button.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import MediaFrame from '../components/MediaFrame.astro';
+import Reveal from '../components/Reveal.astro';
+import { portfolio } from '../data/portfolio';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const { aboutPage, experience, education } = portfolio;
+---
+
+<BaseLayout title={`Sobre mí — ${portfolio.brand.fullName}`} fullBleedHero>
+  <div class="about-page">
+    <section class="banner-hero">
+      <div class="banner-hero__media">
+        <MediaFrame media={aboutPage.heroMedia} reveal="none" />
+        <div class="banner-hero__shade" aria-hidden="true"></div>
+      </div>
+      <div class="container banner-hero__inner">
+        <h1 class="page-hero__title">
+          <Reveal>{aboutPage.heroTitle}</Reveal>
+        </h1>
+      </div>
+    </section>
+
+    <section class="about-story">
+      <div class="container--content about-story__grid">
+        <h2 class="about-story__title">
+          <Reveal>{aboutPage.storyTitle}</Reveal>
+        </h2>
+        <div class="about-story__paragraphs" data-flex data-delay="100">
+          {aboutPage.storyParagraphs.map((para) => <p>{para}</p>)}
+        </div>
+      </div>
+    </section>
+
+    <section id="experience" class="experience-section">
+      <div class="container">
+        <div class="section-statement">
+          <span class="eyebrow" data-flex>Experiencia</span>
+          <h2 class="section-statement__title">
+            <Reveal>{aboutPage.experienceTitle}</Reveal>
+          </h2>
+        </div>
+
+        <ExperienceList items={experience} detailed />
+      </div>
+    </section>
+
+    <section class="education-section">
+      <div class="container">
+        <div class="section-statement">
+          <span class="eyebrow" data-flex>Educación</span>
+          <h2 class="section-statement__title">
+            <Reveal>{aboutPage.educationTitle}</Reveal>
+          </h2>
+        </div>
+
+        <div class="editorial-list">
+          {
+            education.map((edu) => (
+              <article class="editorial-list__row" data-flex>
+                <span class="editorial-list__period">{edu.period}</span>
+                <div class="editorial-list__main">
+                  <h3 class="editorial-list__role">{edu.degree}</h3>
+                  <p class="editorial-list__summary">{edu.institution}</p>
+                </div>
+                <span class="editorial-list__location">{edu.location}</span>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="about-facts">
+      <div class="container editorial-split editorial-split--media-left">
+        <div class="editorial-split__media">
+          <MediaFrame media={aboutPage.factsMedia} reveal="image-left" />
+        </div>
+        <div class="editorial-split__copy">
+          <h2 class="editorial-split__title">
+            <Reveal>{aboutPage.factsTitle}</Reveal>
+          </h2>
+          <p class="editorial-split__body" data-flex data-delay="120">{aboutPage.factsBody}</p>
+          <div class="editorial-split__cta" data-flex data-delay="200">
+            <Button href="/contact" variant="outline" size="lg">
+              Trabajemos juntos →
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,61 @@
+---
+import Button from '../components/Button.astro';
+import CodeShopCard from '../components/CodeShopCard.astro';
+import QuoteBlock from '../components/QuoteBlock.astro';
+import Reveal from '../components/Reveal.astro';
+import { portfolio } from '../data/portfolio';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const { openSourcePage } = portfolio;
+---
+
+<BaseLayout title={`Open Source — ${portfolio.brand.fullName}`} fullBleedHero>
+  <div class="opensource-page">
+    <section class="hero hero--compact">
+      <div class="hero__vignette" aria-hidden="true"></div>
+      <div class="container hero__content">
+        <h1 class="hero__title">
+          <Reveal>{openSourcePage.heroTitle}</Reveal>
+        </h1>
+        <div class="hero__actions" data-flex data-delay="180">
+          <Button href={openSourcePage.heroCtaTo} external variant="outline" size="lg">
+            {openSourcePage.heroCtaLabel} →
+          </Button>
+        </div>
+      </div>
+    </section>
+
+    <section class="code-shop-section">
+      <div class="container">
+        <div class="code-shop-grid">
+          {
+            openSourcePage.products.map((product, idx) => (
+              <CodeShopCard product={product} delayMs={(idx % 3) * 85} />
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="opensource-mission">
+      <div class="container">
+        <div class="section-statement">
+          <span class="eyebrow" data-flex>{openSourcePage.missionEyebrow}</span>
+          <h2 class="section-statement__title">
+            <Reveal>{openSourcePage.missionStatement}</Reveal>
+          </h2>
+        </div>
+      </div>
+    </section>
+
+    <section class="quote-section">
+      <div class="container--content">
+        <QuoteBlock
+          eyebrow={openSourcePage.quote.eyebrow}
+          text={openSourcePage.quote.text}
+          source={openSourcePage.quote.source}
+        />
+      </div>
+    </section>
+  </div>
+</BaseLayout>

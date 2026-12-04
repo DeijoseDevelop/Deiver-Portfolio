@@ -1,0 +1,19 @@
+---
+interface Props {
+  delayMs?: number;
+  segmented?: boolean;
+  class?: string;
+}
+
+const { delayMs = 0, segmented = true, class: className = '' } = Astro.props;
+---
+
+<span
+  class={`reveal-mask ${className}`.trim()}
+  data-segmented={segmented ? 'true' : undefined}
+  data-delay={delayMs ? String(delayMs) : undefined}
+>
+  <span class="reveal-inner" style={delayMs && !segmented ? `transition-delay: ${delayMs}ms` : undefined}>
+    <slot />
+  </span>
+</span>

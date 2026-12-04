@@ -1,0 +1,135 @@
+---
+import { portfolio } from '../data/portfolio';
+import Monogram from './Monogram.astro';
+
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+function isActive(to?: string): boolean {
+  if (!to || to.startsWith('http')) return false;
+  const clean = to.split('#')[0].replace(/\/$/, '') || '/';
+  if (clean === '/') return pathname === '/' && !to.includes('#');
+  return pathname === clean || pathname.startsWith(`${clean}/`);
+}
+---
+
+<header class="site-header" data-site-header>
+  <div class="site-header__inner container">
+    <div class="site-header__brand" data-flex data-header-flex>
+      <Monogram size="header" />
+    </div>
+
+    <nav class="site-nav" aria-label="Navegación principal">
+      <ul class="site-nav__list">
+        {
+          portfolio.nav.map((item) =>
+            item.children?.length ? (
+              <li
+                class={`site-nav__item site-nav__item--folder ${item.children.some((c) => isActive(c.to)) ? 'is-active' : ''}`}
+                data-flex
+                data-header-flex
+              >
+                <button type="button" class="site-nav__trigger" aria-haspopup="true">
+                  <span>{item.label}</span>
+                  <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path
+                      d="M2.5 4.25L6 7.75L9.5 4.25"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                      stroke-linecap="square"
+                    />
+                  </svg>
+                </button>
+                <div class="site-nav__dropdown">
+                  {item.children.map((child, idx) => (
+                    <a
+                      href={child.to}
+                      target={child.external ? '_blank' : undefined}
+                      rel={child.external ? 'noopener noreferrer' : undefined}
+                      class={`site-nav__dropdown-link ${isActive(child.to) ? 'is-active' : ''}`}
+                      style={`animation-delay: ${100 + idx * 50}ms`}
+                    >
+                      {child.label}
+                    </a>
+                  ))}
+                </div>
+              </li>
+            ) : (
+              <li
+                class={`site-nav__item ${isActive(item.to) ? 'is-active' : ''}`}
+                data-flex
+                data-header-flex
+              >
+                <a
+                  href={item.to ?? '/'}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener noreferrer' : undefined}
+                  class="site-nav__link"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions" data-flex data-header-flex>
+      <a
+        href={portfolio.headerAction.to}
+        class={`site-header__cta ${isActive(portfolio.headerAction.to) ? 'is-active' : ''}`}
+      >
+        {portfolio.headerAction.label}
+      </a>
+
+      <button
+        type="button"
+        class="burger"
+        data-burger
+        aria-label="Abrir menú"
+        aria-expanded="false"
+      >
+        <span class="burger__bar burger__bar--top"></span>
+        <span class="burger__bar burger__bar--mid"></span>
+        <span class="burger__bar burger__bar--bot"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" data-mobile-drawer aria-hidden="true">
+    <nav class="mobile-drawer__nav" aria-label="Navegación móvil">
+      {
+        portfolio.nav.map((item) => (
+          <div class="mobile-drawer__group">
+            {item.to ? (
+              <a
+                href={item.to}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+                class={`mobile-drawer__link ${isActive(item.to) ? 'is-active' : ''}`}
+              >
+                {item.label}
+              </a>
+            ) : (
+              <>
+                <span class="mobile-drawer__label">{item.label}</span>
+                <div class="mobile-drawer__sub">
+                  {item.children?.map((child) => (
+                    <a
+                      href={child.to}
+                      target={child.external ? '_blank' : undefined}
+                      rel={child.external ? 'noopener noreferrer' : undefined}
+                      class="mobile-drawer__sublink"
+                    >
+                      {child.label}
+                    </a>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        ))
+      }
+    </nav>
+  </div>
+</header>

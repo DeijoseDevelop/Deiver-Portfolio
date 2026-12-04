@@ -1,0 +1,103 @@
+---
+interface Props {
+  videoUrl: string;
+  placeholderNote: string;
+}
+
+const { videoUrl, placeholderNote } = Astro.props;
+const isDirectVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(videoUrl);
+---
+
+<div
+  class="video-modal"
+  data-video-modal
+  role="dialog"
+  aria-modal="true"
+  aria-label="Presentación en video"
+  hidden
+>
+  <button
+    type="button"
+    class="video-modal__close"
+    data-video-close
+    aria-label="Cerrar video"
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" />
+    </svg>
+  </button>
+
+  <div class="video-modal__frame" data-video-frame>
+    {
+      videoUrl ? (
+        isDirectVideo ? (
+          <video src={videoUrl} controls class="video-modal__media" data-video-player />
+        ) : (
+          <iframe
+            data-src={videoUrl}
+            title="Video de presentación"
+            class="video-modal__media"
+            allow="autoplay; fullscreen; picture-in-picture"
+            allowfullscreen
+          />
+        )
+      ) : (
+        <div class="video-modal__placeholder">
+          <span class="eyebrow">Video Demo · Esqueleto</span>
+          <h3>Espacio listo para tu video</h3>
+          <p>{placeholderNote}</p>
+        </div>
+      )
+    }
+  </div>
+</div>
+
+<script>
+  function initVideoModal() {
+    const modal = document.querySelector<HTMLElement>('[data-video-modal]');
+    const triggers = document.querySelectorAll<HTMLElement>('[data-video-open]');
+    const closeBtn = modal?.querySelector<HTMLButtonElement>('[data-video-close]');
+    const frame = modal?.querySelector<HTMLElement>('[data-video-frame]');
+    if (!modal || !triggers.length) return;
+
+    const openModal = () => {
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      const iframe = modal.querySelector<HTMLIFrameElement>('iframe[data-src]');
+      if (iframe && !iframe.src) iframe.src = iframe.dataset.src || '';
+      const video = modal.querySelector<HTMLVideoElement>('video');
+      video?.play().catch(() => {});
+    };
+
+    const closeModal = () => {
+      modal.hidden = true;
+      document.body.style.overflow = '';
+      const iframe = modal.querySelector<HTMLIFrameElement>('iframe[data-src]');
+      if (iframe) iframe.src = '';
+      const video = modal.querySelector<HTMLVideoElement>('video');
+      if (video) {
+        video.pause();
+        video.currentTime = 0;
+      }
+    };
+
+    triggers.forEach((btn) => btn.addEventListener('click', openModal));
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    frame?.addEventListener('click', (e) => e.stopPropagation());
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !modal.hidden) closeModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener(
+      'astro:before-swap',
+      () => window.removeEventListener('keydown', onKeyDown),
+      { once: true },
+    );
+  }
+
+  document.addEventListener('astro:page-load', initVideoModal);
+</script>

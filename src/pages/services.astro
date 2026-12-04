@@ -1,0 +1,89 @@
+---
+import Accordion from '../components/Accordion.astro';
+import Button from '../components/Button.astro';
+import Reveal from '../components/Reveal.astro';
+import { portfolio } from '../data/portfolio';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const { servicesPage } = portfolio;
+---
+
+<BaseLayout title={`Servicios — ${portfolio.brand.fullName}`} fullBleedHero>
+  <div class="services-page">
+    <section class="hero hero--compact">
+      <div class="hero__vignette" aria-hidden="true"></div>
+      <div class="container hero__content">
+        <h1 class="hero__title">
+          <Reveal>{servicesPage.heroTitle}</Reveal>
+        </h1>
+      </div>
+    </section>
+
+    <section class="services-intro">
+      <div class="container">
+        <div class="section-statement">
+          <span class="eyebrow" data-flex>{servicesPage.eyebrow}</span>
+          <h2 class="section-statement__title">
+            <Reveal>{servicesPage.statement}</Reveal>
+          </h2>
+        </div>
+      </div>
+    </section>
+
+    <section class="process-section">
+      <div class="container">
+        <div class="process-header">
+          <h2 class="process-header__title">
+            <Reveal>{servicesPage.processTitle}</Reveal>
+          </h2>
+          <p class="process-header__intro" data-flex data-delay="100">
+            {servicesPage.processIntro}
+          </p>
+        </div>
+
+        <div class="process-steps">
+          {
+            servicesPage.steps.map((item, idx) => (
+              <article class="process-step" data-flex data-delay={String(idx * 80)}>
+                <span class="eyebrow process-step__num">{item.step}</span>
+                <h3 class="process-step__title">{item.title}</h3>
+                <p class="process-step__desc">{item.description}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="faq-section">
+      <div class="container--content faq-layout">
+        <div class="faq-layout__intro">
+          <span class="eyebrow" data-flex>{servicesPage.faqEyebrow}</span>
+          <h2 class="faq-layout__title">
+            <Reveal>{servicesPage.faqTitle}</Reveal>
+          </h2>
+        </div>
+        <div class="faq-layout__list">
+          <Accordion items={servicesPage.faqs} />
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-cta">
+      <div class="container">
+        <div class="closing-cta__inner" data-flex>
+          <span class="eyebrow">{servicesPage.closingEyebrow}</span>
+          <h2 class="closing-cta__title">
+            <Reveal>{servicesPage.closingTitle}</Reveal>
+          </h2>
+          <p class="closing-cta__body">{servicesPage.closingBody}</p>
+          <div class="closing-cta__action">
+            <Button href="/contact" variant="outline" size="lg">
+              Iniciar conversación →
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

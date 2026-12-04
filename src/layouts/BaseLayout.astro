@@ -1,0 +1,187 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { portfolio } from '../data/portfolio';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/components.css';
+import '../styles/pages.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  fullBleedHero?: boolean;
+}
+
+const {
+  title = `${portfolio.brand.fullName} — ${portfolio.brand.role}`,
+  description = 'Deiver Vasquez — Full Stack Engineer & Systems Architect. Arquitectura web, sistemas distribuidos y creador de Elur.',
+  ogImage = '/images/og-image.webp',
+  fullBleedHero = false,
+} = Astro.props;
+
+const canonicalUrl = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).toString()
+  : Astro.url.href;
+const ogImageUrl =
+  ogImage && Astro.site ? new URL(ogImage, Astro.site).toString() : ogImage;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <ClientRouter />
+  </head>
+  <body>
+    <Header />
+    <main id="page" class={`app-main ${fullBleedHero ? 'app-main--full-bleed' : ''}`}>
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      function initFlexAnimations() {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // 1. Segmented word-by-word masked reveal on headings marked [data-segmented]
+        const segmentedNodes = document.querySelectorAll<HTMLElement>('.reveal-mask[data-segmented]');
+        segmentedNodes.forEach((node) => {
+          if (node.dataset.segReady === 'true') return;
+          const inner = node.querySelector<HTMLElement>('.reveal-inner');
+          if (!inner) return;
+          const baseDelay = Number(node.dataset.delay || '0');
+          const text = (inner.textContent || '').trim();
+          if (!text) return;
+          const words = text.split(/\s+/);
+          inner.textContent = '';
+          inner.style.transform = 'none';
+          inner.style.opacity = '1';
+          words.forEach((word, i) => {
+            const wrap = document.createElement('span');
+            wrap.className = 'seg-wrap';
+            const span = document.createElement('span');
+            span.className = 'seg-word';
+            span.textContent = word;
+            span.style.transitionDelay = `${baseDelay + i * 32}ms`;
+            wrap.appendChild(span);
+            inner.appendChild(wrap);
+            if (i < words.length - 1) {
+              inner.appendChild(document.createTextNode(' '));
+            }
+          });
+          node.dataset.segReady = 'true';
+        });
+
+        // 2. Immediate staggered header cascade (devonstank.com header-element preFlex -> flexIn)
+        const headerItems = document.querySelectorAll<HTMLElement>('[data-header-flex]');
+        headerItems.forEach((el, idx) => {
+          el.style.transitionDelay = `${idx * 28}ms`;
+          if (reducedMotion) {
+            el.classList.add('flex-in');
+          } else {
+            requestAnimationFrame(() => el.classList.add('flex-in'));
+          }
+        });
+
+        // 3. IntersectionObserver for reveal-mask, data-flex, and data-reveal="image*"
+        const targets = document.querySelectorAll<HTMLElement>(
+          '.reveal-mask, [data-flex]:not([data-header-flex]), [data-reveal]',
+        );
+
+        if (reducedMotion) {
+          targets.forEach((el) => {
+            el.classList.add('is-visible', 'flex-in');
+          });
+        } else if (targets.length > 0) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) {
+                  const el = entry.target as HTMLElement;
+                  const delay = el.dataset.delay;
+                  if (delay && !el.classList.contains('reveal-mask')) {
+                    el.style.transitionDelay = `${delay}ms`;
+                  }
+                  el.classList.add('is-visible', 'flex-in');
+                  observer.unobserve(el);
+                }
+              }
+            },
+            { threshold: 0.05, rootMargin: '0px 0px -24px 0px' },
+          );
+          targets.forEach((el) => observer.observe(el));
+        }
+
+        // 4. Header transparent -> solid shrink on scroll
+        const header = document.querySelector<HTMLElement>('[data-site-header]');
+        if (header) {
+          const onScroll = () => {
+            header.classList.toggle('site-header--shrink', window.scrollY > 36);
+          };
+          onScroll();
+          window.addEventListener('scroll', onScroll, { passive: true });
+          document.addEventListener(
+            'astro:before-swap',
+            () => window.removeEventListener('scroll', onScroll),
+            { once: true },
+          );
+        }
+
+        // 5. Mobile drawer toggle
+        const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
+        const drawer = document.querySelector<HTMLElement>('[data-mobile-drawer]');
+        if (burger && drawer) {
+          const setMenu = (open: boolean) => {
+            burger.classList.toggle('is-open', open);
+            drawer.classList.toggle('is-open', open);
+            burger.setAttribute('aria-expanded', String(open));
+            drawer.setAttribute('aria-hidden', String(!open));
+            document.body.style.overflow = open ? 'hidden' : '';
+          };
+
+          burger.addEventListener('click', () => {
+            setMenu(!drawer.classList.contains('is-open'));
+          });
+
+          drawer.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', () => setMenu(false));
+          });
+
+          document.addEventListener(
+            'astro:before-swap',
+            () => {
+              document.body.style.overflow = '';
+            },
+            { once: true },
+          );
+        }
+      }
+
+      document.addEventListener('astro:page-load', initFlexAnimations);
+    </script>
+  </body>
+</html>

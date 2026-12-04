@@ -1,0 +1,100 @@
+---
+import Reveal from '../../components/Reveal.astro';
+import { portfolio, type ArticleItem } from '../../data/portfolio';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return portfolio.articles.map((article, index) => ({
+    params: { slug: article.slug },
+    props: {
+      article,
+      prevArticle: index > 0 ? portfolio.articles[index - 1] : null,
+      nextArticle:
+        index < portfolio.articles.length - 1 ? portfolio.articles[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  article: ArticleItem;
+  prevArticle: ArticleItem | null;
+  nextArticle: ArticleItem | null;
+}
+
+const { article, prevArticle, nextArticle } = Astro.props;
+---
+
+<BaseLayout title={`${article.title} — ${portfolio.brand.fullName}`} description={article.excerpt}>
+  <article class="blog-article">
+    <!-- Devon Stank asymmetric editorial reading layout -->
+    <header class="blog-article__top container">
+      <a href="/blog" class="accent-link accent-link--meta blog-article__back" data-flex>
+        ← Volver a notas
+      </a>
+      <span class="eyebrow blog-article__meta" data-flex data-delay="60">
+        {article.category} · {article.date} · {article.readTime}
+      </span>
+      <h1 class="blog-article__title">
+        <Reveal>{article.title}</Reveal>
+      </h1>
+    </header>
+
+    <div class="blog-article__body container">
+      {
+        article.sections.map((section) => (
+          <div class="blog-article__section">
+            {section.heading && (
+              <h2 class="blog-article__heading" data-flex>
+                {section.heading}
+              </h2>
+            )}
+
+            {section.paragraphs.map((p) => (
+              <p class="blog-article__para" data-flex>
+                {p}
+              </p>
+            ))}
+
+            {section.code && (
+              <div class="source-code-block" data-flex>
+                <span class="source-code-block__label">{section.code.label}</span>
+                <pre class="source-code"><code>{section.code.content}</code></pre>
+              </div>
+            )}
+
+            {section.notice && (
+              <aside class="notice-alert" data-flex>
+                <p>{section.notice}</p>
+              </aside>
+            )}
+          </div>
+        ))
+      }
+    </div>
+
+    <nav class="item-pagination container" aria-label="Paginación de artículos">
+      <div class="item-pagination__inner">
+        {
+          prevArticle ? (
+            <a href={`/blog/${prevArticle.slug}`} class="item-pagination__link item-pagination__link--prev">
+              <span class="eyebrow">← Anterior</span>
+              <span class="item-pagination__title">{prevArticle.title}</span>
+            </a>
+          ) : (
+            <div />
+          )
+        }
+        {
+          nextArticle ? (
+            <a href={`/blog/${nextArticle.slug}`} class="item-pagination__link item-pagination__link--next">
+              <span class="eyebrow">Siguiente →</span>
+              <span class="item-pagination__title">{nextArticle.title}</span>
+            </a>
+          ) : (
+            <div />
+          )
+        }
+      </div>
+    </nav>
+  </article>
+</BaseLayout>

@@ -1,0 +1,37 @@
+---
+import type { ExperienceItem } from '../data/portfolio';
+
+interface Props {
+  items: ExperienceItem[];
+  detailed?: boolean;
+}
+
+const { items, detailed = false } = Astro.props;
+---
+
+<div class="editorial-list">
+  {
+    items.map((item, idx) => (
+      <article class="editorial-list__row" data-flex data-delay={String(idx * 70)}>
+        <span class="editorial-list__period">{item.period}</span>
+
+        <div class="editorial-list__main">
+          <h3 class="editorial-list__role">
+            {item.role} <span class="editorial-list__company">· {item.company}</span>
+          </h3>
+          <p class="editorial-list__summary">{item.summary}</p>
+
+          {detailed && item.focus && item.focus.length > 0 && (
+            <ul class="editorial-list__bullets">
+              {item.focus.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <span class="editorial-list__location">{item.location}</span>
+      </article>
+    ))
+  }
+</div>

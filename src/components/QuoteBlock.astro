@@ -1,0 +1,15 @@
+---
+interface Props {
+  eyebrow?: string;
+  text: string;
+  source: string;
+}
+
+const { eyebrow, text, source } = Astro.props;
+---
+
+<figure class="editorial-quote" data-flex>
+  {eyebrow && <span class="eyebrow editorial-quote__eyebrow">{eyebrow}</span>}
+  <blockquote class="editorial-quote__text">{text}</blockquote>
+  <figcaption class="editorial-quote__source">{source}</figcaption>
+</figure>

@@ -1,0 +1,57 @@
+---
+import Reveal from '../components/Reveal.astro';
+import { portfolio } from '../data/portfolio';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const { usesPage } = portfolio;
+---
+
+<BaseLayout title={`Setup & Herramientas — ${portfolio.brand.fullName}`}>
+  <div class="uses-page">
+    <section class="page-hero">
+      <div class="container">
+        <h1 class="page-hero__title">
+          <Reveal>{usesPage.heroTitle}</Reveal>
+        </h1>
+      </div>
+    </section>
+
+    <section class="uses-content">
+      <div class="container">
+        <div class="section-statement">
+          <span class="eyebrow" data-flex>{usesPage.eyebrow}</span>
+          <h2 class="section-statement__title">
+            <Reveal>{usesPage.intro}</Reveal>
+          </h2>
+        </div>
+
+        <div class="uses-categories">
+          {
+            usesPage.categories.map((group) => (
+              <div class="uses-category">
+                <h3 class="uses-category__title" data-flex>{group.category}</h3>
+                <div class="editorial-list">
+                  {group.items.map((item, idx) => (
+                    <article class="editorial-list__row uses-row" data-flex data-delay={String(idx * 65)}>
+                      <span class="uses-row__name">{item.name}</span>
+                      <p class="editorial-list__summary">{item.detail}</p>
+                      <span class="editorial-list__location">
+                        {item.url ? (
+                          <a href={item.url} target="_blank" rel="noopener noreferrer" class="accent-link accent-link--meta">
+                            Ver →
+                          </a>
+                        ) : (
+                          'Diario'
+                        )}
+                      </span>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

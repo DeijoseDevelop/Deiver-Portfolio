@@ -1,0 +1,25 @@
+---
+import type { FaqItem } from '../data/portfolio';
+
+interface Props {
+  items: FaqItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="noir-accordion" data-accordion>
+  {
+    items.map((item, idx) => (
+      <details class="noir-accordion__item" open={idx === 0} data-flex data-delay={String(idx * 65)}>
+        <summary class="noir-accordion__title">
+          <span>{item.question}</span>
+          <span class="noir-accordion__icon" aria-hidden="true"></span>
+        </summary>
+        <div class="noir-accordion__content">
+          <p>{item.answer}</p>
+        </div>
+      </details>
+    ))
+  }
+</div>

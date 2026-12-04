@@ -1,0 +1,345 @@
+/* ==========================================================================
+   Global Reset & Base Typography
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+  overflow-x: clip;
+}
+
+img,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Typography primitives */
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
+}
+
+p {
+  margin: 0;
+}
+
+/* Shared Layout Containers */
+.container {
+  width: 100%;
+  max-width: var(--max-page-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.container--content {
+  width: 100%;
+  max-width: var(--max-content-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.eyebrow {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  letter-spacing: var(--tracking-meta);
+  text-transform: uppercase;
+  color: var(--color-accent);
+  line-height: 1.4;
+}
+
+/* Directional Underline Accent Link */
+.accent-link {
+  position: relative;
+  display: inline-block;
+  color: var(--color-accent);
+  padding-bottom: 3px;
+  transition: color var(--dur-slow) var(--ease-expo);
+}
+
+.accent-link::before,
+.accent-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+}
+
+.accent-link::before {
+  background-color: rgba(225, 168, 122, 0.55);
+}
+
+.accent-link::after {
+  background-color: var(--color-text);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.6s var(--ease-expo);
+}
+
+.accent-link:hover {
+  color: var(--color-text);
+}
+
+.accent-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.accent-link--meta {
+  font-size: var(--text-meta);
+  font-weight: 600;
+  letter-spacing: var(--tracking-meta);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   Flex Animation System (1:1 parity with devonstank.com Squarespace Flex)
+   ========================================================================== */
+
+/* 1. Block / Copy / Card / Header Staggered Rise */
+[data-flex] {
+  opacity: 0;
+  transform: translate3d(0, 2.2vh, 0);
+  transition:
+    transform 0.65s var(--ease-expo),
+    opacity 0.65s var(--ease-expo);
+  will-change: transform, opacity;
+}
+
+[data-flex].flex-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 2. Image Curtain Clip-Path Wipes (clip on inner .media-frame so outer [data-reveal] always triggers IntersectionObserver) */
+.media-reveal {
+  width: 100%;
+  height: 100%;
+}
+
+[data-reveal='image'] > .media-frame {
+  opacity: 0;
+  clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+  transition:
+    clip-path 0.9s var(--ease-expo),
+    opacity 0.6s var(--ease-out);
+  will-change: clip-path, opacity;
+}
+
+[data-reveal='image'].flex-in > .media-frame {
+  opacity: 1;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+[data-reveal='image-left'] > .media-frame {
+  opacity: 0;
+  clip-path: polygon(-1% 0, 0.1% 0, -25% 100%, 0 100%);
+  transition:
+    clip-path 0.95s var(--ease-expo),
+    opacity 0.6s var(--ease-out);
+  will-change: clip-path, opacity;
+}
+
+[data-reveal='image-left'].flex-in > .media-frame {
+  opacity: 1;
+  clip-path: polygon(0 0, 101% 0, 101% 101%, 0 101%);
+}
+
+[data-reveal='image-right'] > .media-frame {
+  opacity: 0;
+  clip-path: polygon(101% 0, 99.9% 0, 101% 100%, 125% 100%);
+  transition:
+    clip-path 0.95s var(--ease-expo),
+    opacity 0.6s var(--ease-out);
+  will-change: clip-path, opacity;
+}
+
+[data-reveal='image-right'].flex-in > .media-frame {
+  opacity: 1;
+  clip-path: polygon(0 0, 101% 0, 101% 101%, 0 101%);
+}
+
+/* Subtle internal media scale settle on reveal */
+[data-reveal^='image'] .media-frame--loaded img {
+  transform: scale(1.07);
+  transition: transform 1.15s var(--ease-expo);
+}
+
+[data-reveal^='image'].flex-in .media-frame--loaded img {
+  transform: scale(1);
+}
+
+/* 3. Segmented Masked Heading Reveal (.animation-segment-wrapper parity) */
+.reveal-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.reveal-inner {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+  opacity: 0;
+  transition:
+    transform 0.78s var(--ease-expo),
+    opacity 0.55s var(--ease-out);
+  will-change: transform, opacity;
+}
+
+.reveal-mask.is-visible .reveal-inner {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.seg-wrap {
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.seg-word {
+  display: inline-block;
+  transform: translate3d(0, 108%, 0);
+  opacity: 0;
+  transition:
+    transform 0.75s var(--ease-expo),
+    opacity 0.55s var(--ease-out);
+  will-change: transform, opacity;
+}
+
+.reveal-mask.is-visible .seg-word {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Keyframes
+   ========================================================================== */
+
+@keyframes play-pulse {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.2);
+  }
+}
+
+@keyframes dropdown-item-in {
+  0% {
+    transform: translateX(-10px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hero-ambient-drift {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.08) translate3d(0, -1.5%, 0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .container,
+  .container--content {
+    padding-inline: var(--gutter-mobile);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-flex],
+  [data-reveal^='image'] > .media-frame,
+  .reveal-inner,
+  .seg-word {
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

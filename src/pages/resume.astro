@@ -1,0 +1,100 @@
+---
+import Button from '../components/Button.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import Reveal from '../components/Reveal.astro';
+import { portfolio } from '../data/portfolio';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const { resumePage, brand, experience, education } = portfolio;
+---
+
+<BaseLayout title={`Currículum — ${brand.fullName}`} fullBleedHero>
+  <div class="resume-page">
+    <section class="hero hero--compact">
+      <div class="hero__vignette" aria-hidden="true"></div>
+      <div class="container hero__content">
+        <h1 class="hero__title">
+          <Reveal>{resumePage.heroTitle}</Reveal>
+        </h1>
+        <div class="hero__actions" data-flex data-delay="180">
+          {
+            brand.resumeUrl ? (
+              <a href={brand.resumeUrl} download class="btn btn--outline btn--lg">
+                {resumePage.downloadLabel} →
+              </a>
+            ) : (
+              <Button href="/contact" variant="outline" size="lg">
+                Solicitar CV completo →
+              </Button>
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="resume-tech">
+      <div class="container">
+        <div class="resume-tech__grid">
+          <div class="resume-tech__head">
+            <h2 class="resume-tech__title">
+              <Reveal>{resumePage.technologiesTitle}</Reveal>
+            </h2>
+          </div>
+
+          <div class="resume-tech__col" data-flex>
+            <span class="eyebrow">Uso diario</span>
+            <ul>
+              {resumePage.dayToDay.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+
+          <div class="resume-tech__col" data-flex data-delay="100">
+            <span class="eyebrow">Experiencia adicional</span>
+            <ul>
+              {resumePage.experienceWith.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="experience-section">
+      <div class="container">
+        <div class="section-statement">
+          <span class="eyebrow" data-flex>Experiencia</span>
+          <h2 class="section-statement__title">
+            <Reveal>Trayectoria profesional.</Reveal>
+          </h2>
+        </div>
+
+        <ExperienceList items={experience} detailed />
+      </div>
+    </section>
+
+    <section class="education-section">
+      <div class="container">
+        <div class="section-statement">
+          <span class="eyebrow" data-flex>Educación</span>
+          <h2 class="section-statement__title">
+            <Reveal>Formación académica.</Reveal>
+          </h2>
+        </div>
+
+        <div class="editorial-list">
+          {
+            education.map((edu) => (
+              <article class="editorial-list__row" data-flex>
+                <span class="editorial-list__period">{edu.period}</span>
+                <div class="editorial-list__main">
+                  <h3 class="editorial-list__role">{edu.degree}</h3>
+                  <p class="editorial-list__summary">{edu.institution}</p>
+                </div>
+                <span class="editorial-list__location">{edu.location}</span>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

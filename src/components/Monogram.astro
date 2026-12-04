@@ -1,0 +1,13 @@
+---
+import { portfolio } from '../data/portfolio';
+
+interface Props {
+  size?: 'header' | 'footer';
+}
+
+const { size = 'header' } = Astro.props;
+---
+
+<a href="/" class={`monogram monogram--${size}`} aria-label={`${portfolio.brand.name} — Inicio`}>
+  <span class="monogram__text">{portfolio.brand.monogram}</span>
+</a>

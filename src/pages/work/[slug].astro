@@ -1,0 +1,150 @@
+---
+import Button from '../../components/Button.astro';
+import MediaFrame from '../../components/MediaFrame.astro';
+import Reveal from '../../components/Reveal.astro';
+import { portfolio, type ProjectItem } from '../../data/portfolio';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return portfolio.projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      nextProject: portfolio.projects[(index + 1) % portfolio.projects.length],
+    },
+  }));
+}
+
+interface Props {
+  project: ProjectItem;
+  nextProject: ProjectItem;
+}
+
+const { project, nextProject } = Astro.props;
+---
+
+<BaseLayout title={`${project.title} — ${portfolio.brand.fullName}`} description={project.summary}>
+  <div class="project-detail">
+    <section class="project-detail__hero">
+      <div class="container--content">
+        <a href="/work" class="accent-link accent-link--meta project-detail__back" data-flex>
+          ← Volver a proyectos
+        </a>
+
+        <span class="eyebrow project-detail__eyebrow" data-flex data-delay="60">{project.category}</span>
+        <h1 class="project-detail__title">
+          <Reveal>{project.title}</Reveal>
+        </h1>
+        <p class="project-detail__lead" data-flex data-delay="120">{project.summary}</p>
+
+        <dl class="project-meta" data-flex data-delay="160">
+          <div class="project-meta__item">
+            <dt>Contexto</dt>
+            <dd>{project.client}</dd>
+          </div>
+          <div class="project-meta__item">
+            <dt>Rol</dt>
+            <dd>{project.role}</dd>
+          </div>
+          <div class="project-meta__item">
+            <dt>Año</dt>
+            <dd>{project.year}</dd>
+          </div>
+          <div class="project-meta__item">
+            <dt>Stack</dt>
+            <dd>{project.stack.join(' · ')}</dd>
+          </div>
+        </dl>
+
+        <div class="project-detail__links" data-flex data-delay="200">
+          {
+            project.liveUrl && (
+              <Button href={project.liveUrl} external variant="outline" size="md">
+                Ver proyecto en vivo →
+              </Button>
+            )
+          }
+          {
+            project.repoUrl && (
+              <Button href={project.repoUrl} external variant="pill" size="sm">
+                Código en GitHub
+              </Button>
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="project-detail__cover">
+      <div class="container">
+        <MediaFrame media={{ ...project.cover, aspectRatio: '16 / 9' }} reveal="image" />
+      </div>
+    </section>
+
+    <section class="project-detail__narrative">
+      <div class="container--content project-detail__columns">
+        <div class="project-detail__block" data-flex>
+          <span class="eyebrow">El reto</span>
+          <p>{project.challenge}</p>
+        </div>
+        <div class="project-detail__block" data-flex data-delay="100">
+          <span class="eyebrow">Enfoque & arquitectura</span>
+          <p>{project.solution}</p>
+        </div>
+      </div>
+
+      <div class="container--content project-detail__highlights">
+        <span class="eyebrow" data-flex>Puntos clave</span>
+        <ul>
+          {
+            project.highlights.map((item, idx) => (
+              <li data-flex data-delay={String(idx * 70)}>
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    {
+      project.metrics && project.metrics.length > 0 && (
+        <section class="project-detail__metrics">
+          <div class="container--content">
+            <span class="eyebrow" data-flex>En cifras</span>
+            <dl class="project-metrics" data-flex data-delay="80">
+              {project.metrics.map((metric) => (
+                <div class="project-metrics__item">
+                  <dt>{metric.label}</dt>
+                  <dd>{metric.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      project.gallery.length > 0 && (
+        <section class="project-detail__gallery">
+          <div class="container project-detail__gallery-stack">
+            {project.gallery.map((media) => (
+              <MediaFrame media={media} reveal="image" />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="project-detail__next">
+      <div class="container--content" data-flex>
+        <span class="eyebrow">Siguiente proyecto</span>
+        <a href={`/work/${nextProject.slug}`} class="project-detail__next-link">
+          <span>{nextProject.title}</span>
+          <span class="project-detail__next-arrow">→</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

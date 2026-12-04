@@ -1,0 +1,87 @@
+---
+import Reveal from './Reveal.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  ctaLabel: string;
+  href?: string;
+  external?: boolean;
+  interactive?: boolean;
+  active?: boolean;
+  optionId?: string;
+  defaultSubject?: string;
+  delayMs?: number;
+}
+
+const {
+  title,
+  description,
+  ctaLabel,
+  href,
+  external = false,
+  interactive = false,
+  active = false,
+  optionId,
+  defaultSubject,
+  delayMs = 0,
+} = Astro.props;
+
+const classes = [
+  'left-bar-card',
+  interactive ? 'left-bar-card--interactive' : '',
+  active ? 'left-bar-card--active' : '',
+]
+  .filter(Boolean)
+  .join(' ');
+
+const isExternal = external || (href ? /^https?:\/\//.test(href) : false);
+---
+
+{
+  interactive ? (
+    <button
+      type="button"
+      class={classes}
+      data-flex
+      data-delay={delayMs ? String(delayMs) : undefined}
+      data-contact-option={optionId}
+      data-default-subject={defaultSubject}
+    >
+      <div class="left-bar-card__body">
+        <h3 class="left-bar-card__title">
+          <Reveal delayMs={delayMs + 60}>{title}</Reveal>
+        </h3>
+        <p class="left-bar-card__desc">{description}</p>
+      </div>
+      <span class="left-bar-card__cta">{ctaLabel}</span>
+    </button>
+  ) : href ? (
+    <a
+      href={href}
+      class={classes}
+      data-flex
+      data-delay={delayMs ? String(delayMs) : undefined}
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
+    >
+      <div class="left-bar-card__body">
+        <h3 class="left-bar-card__title">
+          <Reveal delayMs={delayMs + 60}>{title}</Reveal>
+        </h3>
+        <p class="left-bar-card__desc">{description}</p>
+      </div>
+      <span class="left-bar-card__cta">{ctaLabel}</span>
+    </a>
+  ) : (
+    <article class={classes} data-flex data-delay={delayMs ? String(delayMs) : undefined}>
+      <div class="left-bar-card__body">
+        <h3 class="left-bar-card__title">
+          <Reveal delayMs={delayMs + 60}>{title}</Reveal>
+        </h3>
+        <p class="left-bar-card__desc">{description}</p>
+      </div>
+      <span class="left-bar-card__cta">{ctaLabel}</span>
+    </article>
+  )
+}

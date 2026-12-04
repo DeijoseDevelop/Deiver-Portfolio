@@ -1,0 +1,118 @@
+---
+import MediaFrame from '../../components/MediaFrame.astro';
+import Reveal from '../../components/Reveal.astro';
+import { portfolio } from '../../data/portfolio';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const uniqueCategories = new Set<string>();
+portfolio.projects.forEach((p) => {
+  const primary = p.category.split('·')[0]?.trim();
+  if (primary) uniqueCategories.add(primary);
+});
+const categories = ['Todos', ...Array.from(uniqueCategories)];
+---
+
+<BaseLayout title={`Proyectos — ${portfolio.brand.fullName}`}>
+  <div class="work-page">
+    <section class="page-hero">
+      <div class="container">
+        <h1 class="page-hero__title">
+          <Reveal>{portfolio.workPage.heroTitle}</Reveal>
+        </h1>
+      </div>
+    </section>
+
+    <section class="work-intro">
+      <div class="container work-intro__grid">
+        <div class="work-intro__copy">
+          <span class="eyebrow" data-flex>{portfolio.workPage.eyebrow}</span>
+          <h2 class="work-intro__statement">
+            <Reveal>{portfolio.workPage.introStatement}</Reveal>
+          </h2>
+        </div>
+        <div class="work-intro__media">
+          <MediaFrame media={portfolio.workPage.introMedia} reveal="image-right" />
+        </div>
+      </div>
+    </section>
+
+    <section class="work-catalog">
+      <div class="container">
+        <div class="filter-pills" role="tablist" aria-label="Filtrar proyectos" data-filter-bar data-flex>
+          {
+            categories.map((cat, idx) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                data-filter-value={cat}
+                class={`filter-pill ${idx === 0 ? 'is-active' : ''}`}
+              >
+                {cat}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="portfolio-grid" data-portfolio-grid>
+          {
+            portfolio.projects.map((project, idx) => (
+              <article
+                class="portfolio-card"
+                data-project-category={project.category.toLowerCase()}
+                data-flex
+                data-delay={String((idx % 2) * 100)}
+              >
+                <a href={`/work/${project.slug}`} class="portfolio-card__link">
+                  <div class="portfolio-card__media">
+                    <MediaFrame
+                      media={{ ...project.cover, aspectRatio: '3 / 2' }}
+                      reveal="image"
+                    />
+                    <div class="portfolio-card__overlay">
+                      <span class="portfolio-card__overlay-title">{project.title}</span>
+                    </div>
+                  </div>
+                  <div class="portfolio-card__info">
+                    <div class="portfolio-card__head">
+                      <span class="accent-link accent-link--meta">{project.title}</span>
+                      <span class="portfolio-card__year">{project.year}</span>
+                    </div>
+                    <p class="portfolio-card__summary">{project.summary}</p>
+                  </div>
+                </a>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function initProjectFilter() {
+      const bar = document.querySelector<HTMLElement>('[data-filter-bar]');
+      const cards = document.querySelectorAll<HTMLElement>('[data-project-category]');
+      if (!bar || !cards.length) return;
+
+      const pills = bar.querySelectorAll<HTMLButtonElement>('[data-filter-value]');
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const selected = (pill.dataset.filterValue || 'Todos').toLowerCase();
+          pills.forEach((p) => {
+            const active = p === pill;
+            p.classList.toggle('is-active', active);
+            p.setAttribute('aria-selected', String(active));
+          });
+
+          cards.forEach((card) => {
+            const cat = card.dataset.projectCategory || '';
+            card.hidden = selected !== 'todos' && !cat.includes(selected);
+          });
+        });
+      });
+    }
+
+    document.addEventListener('astro:page-load', initProjectFilter);
+  </script>
+</BaseLayout>

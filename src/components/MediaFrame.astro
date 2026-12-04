@@ -1,0 +1,49 @@
+---
+import type { MediaAsset } from '../data/portfolio';
+
+interface Props {
+  media: MediaAsset;
+  class?: string;
+  compact?: boolean;
+  reveal?: 'image' | 'image-left' | 'image-right' | 'none';
+  delayMs?: number;
+}
+
+const {
+  media,
+  class: className = '',
+  compact = false,
+  reveal = 'image',
+  delayMs = 0,
+} = Astro.props;
+
+const style = media.aspectRatio ? `aspect-ratio: ${media.aspectRatio};` : undefined;
+const revealAttr = reveal === 'none' ? undefined : reveal;
+---
+
+<div
+  class={`media-reveal ${className}`.trim()}
+  data-reveal={revealAttr}
+  data-delay={delayMs ? String(delayMs) : undefined}
+>
+  {
+    media.src ? (
+      <div class="media-frame media-frame--loaded" style={style}>
+        <img src={media.src} alt={media.alt} loading="lazy" decoding="async" />
+      </div>
+    ) : (
+      <div
+        class={`media-frame media-frame--skeleton ${compact ? 'media-frame--compact' : ''}`.trim()}
+        style={style}
+        role="img"
+        aria-label={media.alt}
+      >
+        <div class="media-frame__grid" aria-hidden="true" />
+        <div class="media-frame__meta">
+          <span class="media-frame__label">{media.alt}</span>
+          <span class="media-frame__hint">{media.placeholderHint}</span>
+        </div>
+      </div>
+    )
+  }
+</div>

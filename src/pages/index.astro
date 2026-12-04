@@ -1,0 +1,251 @@
+---
+import Button from '../components/Button.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import LeftBarCard from '../components/LeftBarCard.astro';
+import MediaFrame from '../components/MediaFrame.astro';
+import Reveal from '../components/Reveal.astro';
+import { portfolio } from '../data/portfolio';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const featuredProjects = portfolio.projects.filter((p) => p.featuredOnHome).slice(0, 2);
+---
+
+<BaseLayout fullBleedHero>
+  <div class="home-page">
+    <!-- 1. Hero Full-Viewport behind transparent header -->
+    <section class="hero">
+      {
+        portfolio.hero.backdropVideo && (
+          <video
+            class="hero__video"
+            src={portfolio.hero.backdropVideo}
+            autoplay
+            muted
+            loop
+            playsinline
+            aria-hidden="true"
+          />
+        )
+      }
+      {
+        !portfolio.hero.backdropVideo && portfolio.hero.backdropImage && (
+          <div
+            class="hero__backdrop"
+            style={`background-image: url(${portfolio.hero.backdropImage})`}
+            aria-hidden="true"
+          />
+        )
+      }
+      <div class="hero__vignette" aria-hidden="true"></div>
+
+      <div class="container hero__content">
+        <h1 class="hero__title">
+          <Reveal>{portfolio.hero.lineOne}</Reveal>
+          <Reveal delayMs={140}>{portfolio.hero.lineTwo}</Reveal>
+        </h1>
+
+        <div class="hero__actions" data-flex data-delay="280">
+          <Button href={portfolio.hero.primaryCta.to} variant="outline" size="lg">
+            {portfolio.hero.primaryCta.label}
+          </Button>
+
+          <a href={portfolio.hero.secondaryCta.to} class="watch-video-btn">
+            <span class="watch-video-btn__circle watch-video-btn__circle--arrow">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M3 8H13M13 8L8.75 3.75M13 8L8.75 12.25"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="square"
+                />
+              </svg>
+            </span>
+            <span>{portfolio.hero.secondaryCta.label}</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Alternating 50/50 Editorial Splits with Diagonal Curtain Image Wipes -->
+    <section class="editorial-splits">
+      <div class="container editorial-splits__stack">
+        {
+          portfolio.editorialSplits.map((block) => (
+            <div class={`editorial-split editorial-split--media-${block.mediaPosition}`}>
+              <div class="editorial-split__media">
+                <MediaFrame
+                  media={block.media}
+                  reveal={block.mediaPosition === 'left' ? 'image-left' : 'image-right'}
+                />
+              </div>
+
+              <div class="editorial-split__copy">
+                <span class="eyebrow editorial-split__eyebrow" data-flex>
+                  {block.eyebrow}
+                </span>
+                <h2 class="editorial-split__title">
+                  <Reveal>{block.title}</Reveal>
+                </h2>
+                <p class="editorial-split__body" data-flex data-delay="120">
+                  {block.body}
+                </p>
+                <div class="editorial-split__cta" data-flex data-delay="200">
+                  <Button
+                    href={block.ctaTo}
+                    external={block.ctaExternal}
+                    variant="outline"
+                    size="lg"
+                  >
+                    {block.ctaLabel}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 3. Engineering & Architecture 3x2 Left-Bar Cards -->
+    <section id="capabilities" class="capabilities">
+      <div class="container">
+        <div class="capabilities__header">
+          <span class="eyebrow" data-flex>{portfolio.capabilitiesSection.eyebrow}</span>
+          <h2 class="capabilities__title">
+            <Reveal>{portfolio.capabilitiesSection.title}</Reveal>
+          </h2>
+        </div>
+
+        <div class="capabilities__grid">
+          {
+            portfolio.capabilitiesSection.items.map((item, idx) => (
+              <LeftBarCard
+                title={item.title}
+                description={item.description}
+                ctaLabel={item.ctaLabel}
+                href={item.ctaTo}
+                external={item.external}
+                delayMs={(idx % 3) * 85}
+              />
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Featured Projects — Asymmetric Staggered Showcase -->
+    <section class="home-projects">
+      <div class="container">
+        <div class="section-statement">
+          <span class="eyebrow" data-flex>{portfolio.projectsSection.eyebrow}</span>
+          <h2 class="section-statement__title">
+            <Reveal>{portfolio.projectsSection.headline}</Reveal>
+          </h2>
+        </div>
+
+        <div class="staggered-projects">
+          {
+            featuredProjects.map((project, index) => (
+              <article
+                class={`staggered-projects__item staggered-projects__item--${index === 0 ? 'primary' : 'secondary'}`}
+              >
+                <a href={`/work/${project.slug}`} class="staggered-projects__link">
+                  <div class="staggered-projects__media">
+                    <MediaFrame media={project.cover} reveal="image" delayMs={index * 120} />
+                  </div>
+                  <div class="staggered-projects__meta" data-flex data-delay="100">
+                    <span class="accent-link accent-link--meta">{project.title}</span>
+                    <span class="staggered-projects__cat">{project.category}</span>
+                  </div>
+                </a>
+              </article>
+            ))
+          }
+        </div>
+
+        <div class="home-projects__more" data-flex>
+          <Button href="/work" variant="outline" size="md">
+            Ver todos los proyectos →
+          </Button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Technical Stack Matrix -->
+    <section id="stack" class="stack-section">
+      <div class="container">
+        <div class="section-statement">
+          <span class="eyebrow" data-flex>{portfolio.stackSection.eyebrow}</span>
+          <h2 class="section-statement__title">
+            <Reveal>{portfolio.stackSection.headline}</Reveal>
+          </h2>
+        </div>
+
+        <div class="stack-matrix">
+          {
+            portfolio.stackSection.groups.map((group, idx) => (
+              <div class="stack-matrix__col" data-flex data-delay={String((idx % 3) * 80)}>
+                <h3 class="stack-matrix__heading">{group.category}</h3>
+                <ul class="stack-matrix__list">
+                  {group.items.map((tech) => (
+                    <li>{tech}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Professional Experience -->
+    <section id="experience-home" class="experience-section">
+      <div class="container">
+        <div class="section-statement">
+          <span class="eyebrow" data-flex>Experiencia</span>
+          <h2 class="section-statement__title">
+            <Reveal>Trayectoria en producto y arquitectura.</Reveal>
+          </h2>
+        </div>
+
+        <ExperienceList items={portfolio.experience} />
+
+        <div class="home-projects__more" data-flex>
+          <Button href="/about#experience" variant="outline" size="md">
+            Ver más sobre mi trayectoria →
+          </Button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Technical Writing / Notes -->
+    <section id="writing" class="home-writing">
+      <div class="container">
+        <div class="section-statement">
+          <span class="eyebrow" data-flex>{portfolio.writingSection.eyebrow}</span>
+          <h2 class="section-statement__title">
+            <Reveal>{portfolio.writingSection.headline}</Reveal>
+          </h2>
+        </div>
+
+        <div class="writing-grid">
+          {
+            portfolio.articles.map((article, idx) => (
+              <article class="writing-card" data-flex data-delay={String(idx * 90)}>
+                <h3 class="writing-card__title">
+                  <a href={`/blog/${article.slug}`}>
+                    <Reveal delayMs={idx * 70}>{article.title}</Reveal>
+                  </a>
+                </h3>
+                <p class="writing-card__excerpt">{article.excerpt}</p>
+                <a href={`/blog/${article.slug}`} class="accent-link writing-card__link">
+                  Leer más
+                </a>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

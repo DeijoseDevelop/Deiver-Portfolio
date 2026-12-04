@@ -1,0 +1,45 @@
+---
+import Reveal from '../../components/Reveal.astro';
+import { portfolio } from '../../data/portfolio';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title={`Notas técnicas — ${portfolio.brand.fullName}`}>
+  <div class="blog-index">
+    <section class="page-hero">
+      <div class="container">
+        <h1 class="page-hero__title">
+          <Reveal>Notas técnicas.</Reveal>
+        </h1>
+      </div>
+    </section>
+
+    <section class="blog-list-section">
+      <div class="container">
+        <div class="section-statement">
+          <span class="eyebrow" data-flex>{portfolio.writingSection.eyebrow}</span>
+          <h2 class="section-statement__title">
+            <Reveal>{portfolio.writingSection.headline}</Reveal>
+          </h2>
+        </div>
+
+        <div class="writing-grid">
+          {
+            portfolio.articles.map((article, idx) => (
+              <article class="writing-card" data-flex data-delay={String(idx * 90)}>
+                <span class="eyebrow">{article.category} · {article.date}</span>
+                <h3 class="writing-card__title">
+                  <a href={`/blog/${article.slug}`}>{article.title}</a>
+                </h3>
+                <p class="writing-card__excerpt">{article.excerpt}</p>
+                <a href={`/blog/${article.slug}`} class="accent-link writing-card__link">
+                  Leer artículo
+                </a>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

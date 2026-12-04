@@ -1,0 +1,72 @@
+---
+import { portfolio } from '../data/portfolio';
+import Monogram from './Monogram.astro';
+import SocialIcon from './SocialIcon.astro';
+
+const { brand, socials, footerLegal } = portfolio;
+---
+
+<footer class="site-footer">
+  <div class="site-footer__main">
+    <div class="container site-footer__grid">
+      <div class="site-footer__contact" data-flex>
+        <a href={`mailto:${brand.email}`} class="accent-link">
+          {brand.email}
+        </a>
+        <a href={`tel:${brand.phone.replace(/[^\d+]/g, '')}`} class="accent-link">
+          {brand.phone}
+        </a>
+      </div>
+
+      <div class="site-footer__monogram" data-flex data-delay="90">
+        <Monogram size="footer" />
+      </div>
+
+      <div class="site-footer__socials" data-flex data-delay="180">
+        {
+          socials.map((s) => (
+            <a
+              href={s.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={s.label}
+              class="site-footer__social-link"
+            >
+              <SocialIcon id={s.id} size={18} />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="site-footer__bottom">
+    <div class="container site-footer__legal" data-flex>
+      <p class="site-footer__copy">
+        {brand.copyright} {brand.tagline}{' '}
+        {
+          brand.orgName && (
+            <a
+              href={brand.orgUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="accent-link"
+            >
+              {brand.orgName}
+            </a>
+          )
+        }
+      </p>
+
+      <div class="site-footer__links">
+        {
+          footerLegal.map((item) => (
+            <a href={item.to} class="accent-link">
+              {item.label}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</footer>

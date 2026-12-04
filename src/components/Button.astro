@@ -1,0 +1,39 @@
+---
+interface Props {
+  href?: string;
+  external?: boolean;
+  variant?: 'outline' | 'pill' | 'solid' | 'text';
+  size?: 'lg' | 'md' | 'sm';
+  type?: 'button' | 'submit' | 'reset';
+  class?: string;
+}
+
+const {
+  href,
+  external = false,
+  variant = 'outline',
+  size = 'lg',
+  type = 'button',
+  class: className = '',
+} = Astro.props;
+
+const classes = `btn btn--${variant} btn--${size} ${className}`.trim();
+const isExternal = external || (href ? /^https?:\/\/|^mailto:|^tel:/.test(href) : false);
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      class={classes}
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
+    >
+      <slot />
+    </a>
+  ) : (
+    <button type={type} class={classes}>
+      <slot />
+    </button>
+  )
+}
