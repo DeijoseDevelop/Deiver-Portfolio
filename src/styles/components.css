@@ -286,10 +286,10 @@
 /* Mobile Drawer */
 .mobile-drawer {
   position: fixed;
-  inset: var(--header-height) 0 0 0;
+  inset: 0;
   background-color: var(--color-bg);
-  z-index: var(--z-drawer);
-  padding: 40px var(--gutter-mobile);
+  z-index: calc(var(--z-header) - 1);
+  padding: calc(var(--header-height) + 40px) var(--gutter-mobile) 40px;
   opacity: 0;
   visibility: hidden;
   transform: translateY(-8px);
